@@ -1,58 +1,45 @@
-# Testing Strategy – Story Spoiler Project
+# Testing Strategy
 
 ## Objective
 
-This document outlines the QA testing strategy for the **Story Spoiler** project. The main goal is to ensure the web application behaves correctly under different scenarios using **automated UI tests**.
+This project verifies selected Story Spoiler API behavior through automated HTTP integration tests written in C# with NUnit and RestSharp. It currently does not contain UI automation, Selenium, or Page Object Model tests.
 
----
+## Scope
 
-## Testing Approach
+The suite covers:
 
-The project follows a structured **UI automation strategy** based on best practices:
+- Creating a story with valid data
+- Editing and deleting a story created by the suite
+- Retrieving the story list
+- Rejected create requests with missing required fields
+- Requests to edit or delete a non-existent story ID
 
-1. **Test Design**  
-   - Use **Page Object Model (POM)** for all UI pages  
-   - Separate **test logic** from **UI element selectors**  
-   - Keep reusable helper methods in `Utilities`
+See [test-cases.md](test-cases.md) for the implemented scenarios and expected responses.
 
-2. **Test Coverage**  
-   - Core user flows:
-     - Searching for a story, movie, or book
-     - Viewing spoiler content
-     - Handling invalid or empty searches
-   - Edge cases and input validation
+## Test design and execution
 
-3. **Test Types**  
-   - **Positive tests** – valid user actions  
-   - **Negative tests** – invalid inputs and empty searches  
-   - **UI checks** – visibility of elements, spoilers, buttons
+- The tests are in `Foody/UnitTest1.cs` and use NUnit ordering.
+- Tests 1–4 share a story created by test 1; therefore, they are not independent and must run in order.
+- Each run uses a unique story title to reduce collisions with previous runs.
+- Teardown attempts to remove the story if the normal delete test did not remove it.
+- Authentication uses `SPOILER_USERNAME` and `SPOILER_PASSWORD` environment variables.
 
-4. **Execution Frequency**  
-   - All tests run automatically on **push** and **pull request** events via CI/CD pipeline
+## Environment and data safety
 
----
+The test client currently targets the API address configured in `Foody/UnitTest1.cs`. It sends real requests that can create, edit, list, and delete remote records. Use a disposable account and, when available, a dedicated test or staging API. The repository does not include the API service or a local test server.
 
-## Test Organization
+The cleanup reduces leftover test data but cannot guarantee cleanup if the create request succeeds and the API response does not return a usable story ID, or if the API is unavailable during teardown.
 
-| Folder | Description |
-|--------|-------------|
-| Tests | Contains individual test cases |
-| Pages | Page Object Model classes |
-| Utilities | Helper methods and reusable code |
+## Continuous integration
 
----
+GitHub Actions restores, builds, and runs the test project on pushes and pull requests targeting `main`. The workflow reads the two credentials from repository Actions secrets. Secrets are not available to pull requests originating from forks.
 
-## QA Principles Applied
+The workflow currently prints test output in the Actions log. It does not publish a coverage report, screenshots, or a separate test report artifact.
 
-- **Atomic tests**: Each test verifies a single functionality  
-- **Repeatable**: Tests can run multiple times independently  
-- **Maintainable**: Easy to update when UI changes  
-- **Reliable**: Flaky tests minimized by proper waits and selectors  
+## Current limitations and next improvements
 
----
-
-## Reporting & Feedback
-
-- Test results are reported in the **CI/CD workflow**  
-- Failures are captured with **screenshots and logs**  
-- Developers can quickly identify issues and fix them
+1. Provide a dedicated test API environment or mock the service for repeatable isolated tests.
+2. Refactor the shared create/edit/list/delete flow so individual tests can run independently.
+3. Make required response fields mandatory in assertions instead of checking them only when present.
+4. Assert that the created story appears in the list response.
+5. Add explicit test reporting and coverage collection only when the project is ready to publish those measurements.
