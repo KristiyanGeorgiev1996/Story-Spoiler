@@ -17,7 +17,15 @@ namespace Spoiler
         [OneTimeSetUp]
         public void Setup()
         {
-            string token = GetJwtToken("krisko4450", "krisko4450");
+            string username = Environment.GetEnvironmentVariable("SPOILER_USERNAME")
+                ?? throw new InvalidOperationException(
+                    "Set the SPOILER_USERNAME environment variable.");
+
+            string password = Environment.GetEnvironmentVariable("SPOILER_PASSWORD")
+                ?? throw new InvalidOperationException(
+                    "Set the SPOILER_PASSWORD environment variable.");
+
+            string token = GetJwtToken(username, password);
 
             var options = new RestClientOptions(baseUrl)
             {
@@ -98,7 +106,6 @@ namespace Spoiler
             }
         }
 
-
         [Test, Order(2)]
         public void EditStory_ShouldReturnEditedStory()
         {
@@ -115,7 +122,7 @@ namespace Spoiler
             };
 
             var request = new RestRequest($"/api/Story/Edit/{_createdStoryId}", Method.Put);
-            request.AddJsonBody(updatedStory); 
+            request.AddJsonBody(updatedStory);
 
             var response = _client.Execute(request);
 
@@ -166,7 +173,6 @@ namespace Spoiler
                 }
                 catch
                 {
-                    
                 }
             }
         }
@@ -227,7 +233,6 @@ namespace Spoiler
             Assert.That(response.Content, Does.Contain("Unable to delete this story spoiler!"),
                         "Response content should indicate 'Unable to delete this story spoiler!'");
         }
-
 
         [OneTimeTearDown]
         public void Cleanup()
