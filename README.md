@@ -1,173 +1,91 @@
-# Story Spoiler – QA Automation Project
+# Story Spoiler API Tests
 
-![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)
-![.NET](https://img.shields.io/badge/.NET-8.0-blue)
-![License](https://img.shields.io/badge/License-MIT-blue)
-![Last Commit](https://img.shields.io/github/last-commit/KristiyanGeorgiev1996/Story-Spoiler)
-![QA Automation](https://img.shields.io/badge/QA-Automation-blue)
-![C#](https://img.shields.io/badge/Language-C%23-purple)
-![.NET](https://img.shields.io/badge/.NET-Framework-512BD4)
-![Selenium](https://img.shields.io/badge/Testing-Selenium-green)
-![NUnit](https://img.shields.io/badge/Test%20Framework-NUnit-orange)
-<img src="https://img.shields.io/github/repo-size/KristiyanGeorgiev1996/Story-Spoiler">
-![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-2088FF)
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)
+![NUnit](https://img.shields.io/badge/Test%20framework-NUnit-orange)
+![RestSharp](https://img.shields.io/badge/API%20client-RestSharp-2EA44F)
+![CI](https://github.com/KristiyanGeorgiev1996/Story-Spoiler/actions/workflows/ci.yml/badge.svg)
 
----
+## Overview
 
-# 📖 Project Overview
+This repository contains a C# API test suite for the Story Spoiler service. It uses NUnit to organize tests and RestSharp to send HTTP requests. The suite checks story creation, editing, listing, deletion, and selected invalid-input cases.
 
-**Story Spoiler** is a QA Automation project that demonstrates automated testing practices for a web application which reveals spoilers for stories, movies, and books.  
+These are API integration tests. The repository does not contain the Story Spoiler application itself, browser automation, Selenium tests, or a Page Object Model.
 
-The project validates key user interactions such as searching for stories and displaying spoiler content. Automated tests ensure the application behaves correctly and consistently.  
+## Technology
 
-Integrated with **GitHub Actions**, the tests run automatically whenever changes are pushed.
+- C# and .NET 8
+- NUnit 3
+- RestSharp
+- GitHub Actions
 
----
-
-# 🧪 Assignment Description
-
-**Objective:** Implement automated UI tests to validate functionality of a story spoiler application.  
-
-**Functional Requirements:**
-- Search for a story, movie, or book  
-- Reveal spoiler information  
-- Handle invalid search queries  
-- Prevent empty searches  
-- Display relevant results for valid queries  
-
-**Testing Goals:** Ensure correct system behavior across multiple scenarios, covering both positive and negative cases.
-
----
-
-# ⭐ Features
-
-- Automated UI tests using Selenium WebDriver  
-- NUnit test framework  
-- Page Object Model (POM) structure  
-- CI/CD pipeline using GitHub Actions  
-- Automated validation on every commit  
-
----
-
-# 🛠 Technologies Used
-
-| Technology | Description |
-|------------|-------------|
-| C# | Main programming language |
-| .NET | Development framework |
-| Selenium WebDriver | UI automation |
-| NUnit | Testing framework |
-| Git | Version control |
-| GitHub | Repository hosting |
-| GitHub Actions | CI/CD automation |
-
----
-
-# 📂 Project Structure
+## Repository structure
 
 ```text
-Story-Spoiler
-│
-├── .github
-│   └── workflows
-│       └── ci.yml
-├── Foody
-│   ├── Models
+Story-Spoiler/
+├── .github/workflows/ci.yml
+├── docs/
+│   ├── ci-cd-pipeline.md
+│   ├── test-cases.md
+│   └── testing-strategy.md
+├── Foody/
+│   ├── Models/
 │   │   ├── ApiResponseDTO.cs
-│   │   ├── StoryDTO.cs
+│   │   └── StoryDTO.cs
 │   ├── Spoiler.csproj
 │   └── UnitTest1.cs
-├── docs
-│   ├── testing-strategy.md
-│   ├── ci-cd-pipeline.md
-│   └── test-cases.md
 ├── README.md
-├── LICENSE
-├── .gitignore
-└── StorySpoiler.sln
+└── Spoiler.sln
 ```
 
----
+## Test scenarios
 
-# 🧾 Test Scenarios
+The current suite contains seven ordered API tests:
 
-The project currently covers the following testing scenarios:
+1. Create a story and check the successful response and returned story ID.
+2. Edit the story created by the first test.
+3. Request all stories and check that the response is a non-empty JSON array.
+4. Delete the created story.
+5. Submit a create request without required fields and expect `400 Bad Request`.
+6. Edit a random, non-existent story ID and expect `404 Not Found`.
+7. Delete a random, non-existent story ID and expect `400 Bad Request`.
 
-### Test Case 1 – Search with Valid Input
-User enters a valid story name.  
-**Expected Result:** The system displays the corresponding spoiler.
+The create, edit, list, and delete tests share the story created in test 1, so the suite runs in the declared order. Each run gives its test story a unique title and attempts cleanup after the tests.
 
-### Test Case 2 – Search with Invalid Input
-User enters a non-existing story.  
-**Expected Result:** The system displays a message indicating that no results were found.
+## Requirements
 
-### Test Case 3 – Empty Search
-User attempts to search without entering text.  
-**Expected Result:** The system prevents the search action and shows a validation message.
+- .NET 8 SDK
+- Access to the Story Spoiler API
+- A test account with permission to create, edit, list, and delete stories
 
-### Test Case 4 – Spoiler Visibility
-User selects a story result.  
-**Expected Result:** The system reveals the spoiler information.
+The API base address is currently configured in `Foody/UnitTest1.cs`. The tests make real HTTP requests and modify data on that API. Use a disposable test account and do not point the suite at data you need to preserve.
 
-- [Full Test Cases](docs/test-cases.md)
+## Run locally
 
----
+Open PowerShell in the repository root, the folder containing `Spoiler.sln`, and provide the test account credentials for that session:
 
-# ⚙ CI/CD Pipeline
-
-The project uses GitHub Actions to automatically run tests on **push** or **pull requests** to `main`.  
-
-**Pipeline Steps:**
-1. Checkout repository  
-2. Install dependencies  
-3. Build project  
-4. Execute automated tests  
-5. Report test results  
-
-- [CI/CD Pipeline Details](docs/ci-cd-pipeline.md)
-
----
-
-# ▶ Running the Project Locally
-
-1. Clone the repository:
-```bash
-git clone https://github.com/KristiyanGeorgiev1996/Story-Spoiler.git
+```powershell
+$env:SPOILER_USERNAME = Read-Host "Test account username"
+$env:SPOILER_PASSWORD = Read-Host "Test account password"
+dotnet test .\Foody\Spoiler.csproj
 ```
 
-2. Open the solution in Visual Studio:  
-   `StorySpoiler.sln`
+The test code reads credentials from `SPOILER_USERNAME` and `SPOILER_PASSWORD`. Do not put credentials in source files or commit them to Git.
 
-3. Restore dependencies (NuGet packages)
+## GitHub Actions
 
-4. Run tests using Visual Studio Test Explorer, NUnit Runner, or command line:
-```bash
-dotnet test StorySpoiler.Tests/StorySpoiler.Tests.csproj
-```
+The workflow runs on pushes and pull requests targeting `main`. Add these repository secrets under **Settings → Secrets and variables → Actions**:
 
----
+- `SPOILER_USERNAME`
+- `SPOILER_PASSWORD`
 
-# 🚀 Future Improvements
+The workflow passes them to the test process. GitHub does not provide repository secrets to workflows triggered by pull requests from forks, so those runs may fail at test setup unless the workflow is adjusted for that case.
 
-- Add more automated test scenarios
-- Parallel test execution
-- Integration with test reporting tools (Allure, ReportPortal)
-- Enhanced CI/CD pipeline
-- Test data management improvements
+## Documentation
 
----
+- [Test cases](docs/test-cases.md)
+- [Testing strategy](docs/testing-strategy.md)
+- [CI/CD pipeline](docs/ci-cd-pipeline.md)
 
-# 📚 Learning Purpose
+## Scope and limitations
 
-This project demonstrates QA Automation concepts:
-
-- UI Test Automation
-- Test Framework Design
-- Continuous Integration / Continuous Deployment
-- Software Quality Assurance best practices
-
----
-
-# 👨‍💻 Author
-
-Kristiyan Georgiev – QA Automation Enthusiast
+This repository tests the service API; it does not test the user interface or implement the service. The test suite depends on the configured remote API and account. It does not currently use a local mock server, a dedicated staging URL, or publish a code coverage report.
