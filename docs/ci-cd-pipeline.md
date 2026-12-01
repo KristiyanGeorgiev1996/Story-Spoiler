@@ -1,50 +1,32 @@
-# CI/CD Pipeline – Story Spoiler Project
+# CI Pipeline
 
-## Overview
+## Workflow
 
-The project uses **GitHub Actions** to implement a **Continuous Integration / Continuous Deployment (CI/CD) pipeline**. This ensures all automated tests run whenever code changes are pushed, maintaining high software quality.
+The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs on pushes and pull requests targeting `main` and performs these steps:
 
----
+1. Checks out the repository.
+2. Installs the .NET 8 SDK.
+3. Restores NuGet packages.
+4. Builds the solution.
+5. Runs the NUnit tests.
 
-## Pipeline Trigger
+## Required repository secrets
 
-The workflow is triggered by:
+Add the following under **Settings → Secrets and variables → Actions → Repository secrets**:
 
-- **Push** to the main branch  
-- **Pull requests** to the main branch  
+| Secret name | Used for |
+|---|---|
+| `SPOILER_USERNAME` | Test account username used for API authentication |
+| `SPOILER_PASSWORD` | Test account password used for API authentication |
 
----
+The workflow maps these secrets to environment variables for the `dotnet test` step. Do not put credential values in the workflow or source code.
 
-## Pipeline Steps
+GitHub does not expose repository secrets to workflows triggered by pull requests from forks. Since the current workflow always runs the integration tests, such a run may fail during test setup when those variables are unavailable.
 
-1. **Checkout Repository**  
-   The latest code is pulled from GitHub.
+## Test target and data
 
-2. **Install Dependencies**  
-   NuGet packages and required libraries are restored.
+The tests call the remote API configured in `Foody/UnitTest1.cs`. They are integration tests and can modify data on that service. Use a disposable test account and a dedicated test API when available.
 
-3. **Build Project**  
-   Compiles the solution and ensures there are no build errors.
+## Reporting
 
-4. **Run Automated Tests**  
-   Executes NUnit test suite using Selenium WebDriver.
-
-5. **Report Results**  
-   Test results are logged and displayed in GitHub Actions.
-
----
-
-## Benefits
-
-- Ensures **code quality** before merging
-- Detects issues **early** in the development cycle
-- Enables **continuous feedback** for the team
-- Provides **transparent test reporting** for stakeholders
-
----
-
-## Future Enhancements
-
-- Parallel test execution for faster feedback  
-- Integration with test reporting tools (Allure, ReportPortal)  
-- Automatic notifications on test failure via email or Slack
+The current workflow reports build and test output in the Actions job log. It does not upload a test report artifact or publish code coverage.
