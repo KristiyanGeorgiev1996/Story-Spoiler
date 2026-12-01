@@ -10,9 +10,10 @@ namespace Spoiler
     [TestFixture]
     public class SpoilerTests
     {
-        private RestClient _client;
+        private RestClient _client = null!;
         private const string baseUrl = "https://d3s5nxhwblsjbi.cloudfront.net";
-        private static string _createdStoryId;
+        private string? _createdStoryId;
+        private readonly string _testRunId = Guid.NewGuid().ToString("N");
 
         [OneTimeSetUp]
         public void Setup()
@@ -63,7 +64,7 @@ namespace Spoiler
         {
             var newStory = new
             {
-                title = "My Test Story",
+                title = $"My Test Story {_testRunId}",
                 description = "This is a test description",
                 url = "https://example.com/image.jpg"
             };
@@ -116,7 +117,7 @@ namespace Spoiler
 
             var updatedStory = new
             {
-                title = "Updated Test Story",
+                title = $"Updated Test Story {_testRunId}",
                 description = "This is an updated test description",
                 url = "https://example.com/updated-image.jpg"
             };
@@ -160,6 +161,7 @@ namespace Spoiler
             var request = new RestRequest($"/api/Story/Delete/{_createdStoryId}", Method.Delete);
             var response = _client.Execute(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "Status code should be 200 OK");
+            _createdStoryId = null;
 
             if (!string.IsNullOrEmpty(response.Content))
             {
@@ -237,7 +239,26 @@ namespace Spoiler
         [OneTimeTearDown]
         public void Cleanup()
         {
-            _client?.Dispose();
+            try
+            {
+                if (_client != null && !string.IsNullOrWhiteSpace(_createdStoryId))
+                {
+                    var request = new RestRequest($"/api/Story/Delete/{_createdStoryId}", Method.Delete);
+                    var response = _client.Execute(request);
+
+                    // This API returns BadRequest for an item that has already been removed.
+                    Assert.That(
+                        response.StatusCode,
+                        Is.AnyOf(HttpStatusCode.OK, HttpStatusCode.BadRequest, HttpStatusCode.NotFound),
+                        $"Cleanup failed for test story {_createdStoryId}: {response.StatusCode} - {response.Content}");
+
+                    _createdStoryId = null;
+                }
+            }
+            finally
+            {
+                _client?.Dispose();
+            }
         }
     }
 }
